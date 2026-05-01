@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Albion Clap Damage Simulator</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="side-art-stack" aria-hidden="true">
+      <img class="side-art" src="./assets/subutai-right.png" alt="" />
+    </div>
+    <main class="app-shell">
+      <section class="topbar">
+        <div class="brand-block">
+          <img class="author-mark" src="./assets/subutai.png" alt="" />
+          <div>
+            <p class="eyebrow" data-i18n="game">Albion Online</p>
+            <h1 data-i18n="title">Clap Damage Simulator</h1>
+            <div class="meta-line">
+              <span data-i18n="author">?묒꽦??: [SUBUTAI] SSAPGGULBBA</span>
+              <span id="versionText">v2026.05.02</span>
+            </div>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button id="languageButton" type="button" title="?쒓뎅??/ English">English</button>
+          <button id="resetButton" type="button" data-i18n="reset" title="湲곕낯媛믪쑝濡??섎룎由ш린">Reset</button>
+          <button id="addSkillButton" type="button" data-i18n="addSkill" title="鍮?DPS ??異붽?">Add DPS</button>
+        </div>
+      </section>
+
+      <section class="summary-grid compact" aria-label="怨꾩궛 寃곌낵 ?붿빟">
+        <article class="metric primary">
+          <span data-i18n="seqTotal">Sequancial 理쒖쥌 ?쇳빐</span>
+          <strong id="sequentialDamage">0</strong>
+          <small id="clapMeta">0 attackers</small>
+        </article>
+        <article class="metric">
+          <span data-i18n="minTotal">Min 理쒖쥌 ?쇳빐</span>
+          <strong id="minDamage">0</strong>
+          <small id="damageGap">+0%</small>
+        </article>
+        <article class="metric">
+          <span data-i18n="finalResist">理쒖쥌 ???/span>
+          <strong id="finalResist">0</strong>
+          <small id="appliedPierce">Applied pierce: 0</small>
+        </article>
+      </section>
+
+      <section class="workspace">
+        <aside class="panel controls-panel">
+          <div class="panel-head">
+            <h2 data-i18n="combatCondition">?꾪닾 議곌굔</h2>
+          </div>
+
+          <div class="field-grid">
+            <label>
+              <span data-i18n="supportTank">?ㅽ렂?쒕툕 ?쒗룷???깆빱</span>
+              <input id="supportTank" type="number" min="0" step="1" />
+            </label>
+            <label>
+              <span data-i18n="resistPotion">????ъ뀡 ?곗뼱</span>
+              <select id="resistPotion"></select>
+            </label>
+            <label>
+              <span data-i18n="avaOmelette">AVA ?ㅻ칷??/span>
+              <select id="avaOmelette"></select>
+            </label>
+            <label>
+              <span data-i18n="enemyDisarray">???붿뒪?대젅??/span>
+              <input id="enemyDisarray" type="number" min="0" step="1" />
+            </label>
+            <label>
+              <span data-i18n="myDisarray">???붿뒪?대젅??/span>
+              <input id="myDisarray" type="number" min="0" step="1" />
+            </label>
+            <label>
+              <span data-i18n="clappedEnemy">留욎? ????/span>
+              <input id="clappedEnemy" type="number" min="0" max="30" step="1" />
+            </label>
+            <label>
+              <span data-i18n="basilisk">Basilisk</span>
+              <select id="basilisk"></select>
+            </label>
+            <label>
+              <span data-i18n="basePierce">湲곕낯 諛⑷퉶</span>
+              <input id="pierce" type="number" min="0" step="1" />
+            </label>
+            <label>
+              <span data-i18n="mainResist">湲곗? RAW ???/span>
+              <input id="targetResist" type="number" min="0" step="1" />
+            </label>
+          </div>
+
+          <div class="formula-card">
+            <div>
+              <span data-i18n="attackerCount">怨듦꺽????/span>
+              <strong id="attackerCount">0</strong>
+            </div>
+            <div>
+              <span data-i18n="disarrayDebuff">?붿뒪?대젅??媛먯냼</span>
+              <strong id="disarrayDebuff">0%</strong>
+            </div>
+            <div>
+              <span data-i18n="aoeBuff">愿묒뿭 蹂대꼫??/span>
+              <strong id="aoeBuff">0%</strong>
+            </div>
+            <div>
+              <span data-i18n="resilienceDebuff">?덉쭏由ъ뼵??媛먯냼</span>
+              <strong id="resilienceDebuff">0%</strong>
+            </div>
+          </div>
+        </aside>
+
+        <section class="panel skills-panel">
+          <div class="panel-head">
+            <h2 data-i18n="sequence">???쒗??/h2>
+            <span id="activeSkillCount">0 active</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th data-i18n="weapon">臾닿린</th>
+                  <th data-i18n="tooltipDamage">?댄똻 ?쇳빐</th>
+                  <th data-i18n="passiveBuff">?⑥떆釉?/th>
+                  <th data-i18n="activeBuff">?≫떚釉?/th>
+                  <th data-i18n="damageBuff">?쇳빐 踰꾪봽</th>
+                  <th data-i18n="pen">愿??/th>
+                  <th>Min</th>
+                  <th>Sequancial</th>
+                </tr>
+              </thead>
+              <tbody id="skillsBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="panel comparison-panel">
+        <div class="panel-head">
+          <h2 data-i18n="armorCompare">諛⑹뼱 ??낅퀎 ?곕?吏 鍮꾧탳</h2>
+          <button id="addTargetButton" type="button" data-i18n="addTarget">Add Target</button>
+        </div>
+        <div class="table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th data-i18n="targetType">???/th>
+                <th data-i18n="rawResist">RAW ???/th>
+                <th data-i18n="targetResist">?ъ뀡 ?????/th>
+                <th data-i18n="appliedPierceShort">?곸슜 諛⑷퉶</th>
+                <th data-i18n="finalResist">理쒖쥌 ???/th>
+                <th>Min</th>
+                <th>Sequancial</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="targetCompareBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="chart-grid">
+        <section class="panel detail-panel">
+          <div class="panel-head">
+            <h2 data-i18n="targetDamageChart">??낅퀎 Min / Sequancial 洹몃옒??/h2>
+            <span data-i18n="excelFormula">v4 ?묒? ?섏떇 湲곗?</span>
+          </div>
+          <canvas id="damageCanvas" width="900" height="360" aria-label="??낅퀎 ?곕?吏 洹몃옒??></canvas>
+        </section>
+
+        <section class="panel sequence-chart-panel">
+          <div class="panel-head">
+            <h2 data-i18n="sequenceContribution">DPS蹂?理쒖쥌 ?곕?吏 湲곗뿬</h2>
+            <span>Min / Sequancial</span>
+          </div>
+          <canvas id="sequenceCanvas" width="900" height="360" aria-label="DPS蹂?湲곗뿬 洹몃옒??></canvas>
+        </section>
+      </section>
+    </main>
+
+    <script src="./app.obf.js"></script>
+  </body>
+</html>
